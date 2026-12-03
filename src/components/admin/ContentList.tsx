@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { buttonStyles, SegmentedLinks, Tag } from "@/components/ui";
+import { Archive, MagnifyingGlass, Plus } from "@phosphor-icons/react/dist/ssr";
+import { SegmentedLinks, Tag } from "@/components/ui";
 import { updatedLabel } from "@/lib/format";
 import type { ContentStatus } from "@/lib/queries/admin";
 import type { ListRow } from "@/lib/queries/admin-content";
@@ -42,65 +43,84 @@ export function ContentList({
   });
 
   return (
-    <section aria-labelledby="list-h" className="flex flex-col gap-[30px]">
-      <div className="flex flex-wrap items-baseline justify-between gap-[15px]">
-        <h1 id="list-h" className="text-[44px] leading-[52px]">
-          {kind === "projects" ? "Projects" : "Blog posts"}
-        </h1>
-        <Link href={`${base}/new`} className={buttonStyles("primary", "text-white no-underline hover:text-white")}>
-          New {noun}
-        </Link>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-[20px]">
-        <form action={base} role="search" className="w-full max-w-[320px]">
-          <label htmlFor="list-q" className="sr-only">
-            Search {kind}
-          </label>
-          <input
-            id="list-q"
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder={`Search ${kind}…`}
-            className="bg-neutral-100 text-ink ring-neutral-300 w-full rounded-md px-3 py-2 text-[15px] ring-1 ring-inset"
-          />
-          {status ? <input type="hidden" name="status" value={status} /> : null}
-        </form>
+    <section aria-labelledby="list-h" className="flex flex-col gap-[20px] pt-[15px]">
+      <h1 id="list-h" className="sr-only">
+        {kind === "projects" ? "Projects" : "Blog posts"}
+      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-[15px]">
         <SegmentedLinks options={options} value={status ?? ""} label="Status" />
+        <div className="flex flex-wrap items-center gap-[10px]">
+          <form action={base} role="search" className="relative w-[340px] max-w-full">
+            <label htmlFor="list-q" className="sr-only">
+              Search {kind}
+            </label>
+            <MagnifyingGlass size={18} aria-hidden className="text-ink/60 pointer-events-none absolute top-1/2 left-[14px] -translate-y-1/2" />
+            <input
+              id="list-q"
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="Search title, tag, or status…"
+              className="bg-[var(--a-field)] text-ink placeholder:text-ink/55 w-full rounded-[8px] py-[13px] pr-[15px] pl-[44px] text-[15px]"
+            />
+            {status ? <input type="hidden" name="status" value={status} /> : null}
+          </form>
+          <Link
+            href={`${base}/new`}
+            className="bg-cyan flex items-center gap-[8px] rounded-[8px] px-[18px] py-[12px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
+          >
+            <Plus size={18} weight="bold" aria-hidden /> New {noun}
+          </Link>
+        </div>
       </div>
 
-      <table className="w-full text-left text-[17px]">
-        <caption className="sr-only">{kind}</caption>
-        <thead>
-          <tr className="border-b border-neutral-300">
-            <th scope="col" className="meta py-[10px] pr-[10px] font-normal">Title</th>
-            <th scope="col" className="meta px-[10px] py-[10px] font-normal">Status</th>
-            <th scope="col" className="meta px-[10px] py-[10px] font-normal">Updated</th>
-            <th scope="col" className="py-[10px] pl-[10px]"><span className="sr-only">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const s = STATUS[r.status];
-            return (
-              <tr key={r.id} className="border-b border-neutral-200">
-                <td className="py-[15px] pr-[10px]">
-                  <Link href={`${base}/${r.id}`} className="text-ink no-underline hover:text-cyan-700">
-                    {r.title}
-                  </Link>
-                </td>
-                <td className="px-[10px] py-[15px]"><Tag tone={s.tone}>{s.label}</Tag></td>
-                <td className="px-[10px] py-[15px] whitespace-nowrap">{updatedLabel(r.updated_at)}</td>
-                <td className="py-[15px] pl-[10px] text-right">
-                  <DeleteButton title={r.title} action={remove.bind(null, r.id)} />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {rows.length === 0 ? <p className="text-ink/70">Nothing matches.</p> : null}
+      <div className="panel overflow-hidden">
+        <table className="w-full text-left">
+          <caption className="sr-only">{kind}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="meta px-[30px] py-[20px] font-normal uppercase">Title</th>
+              <th scope="col" className="meta px-[10px] py-[20px] font-normal uppercase">Status</th>
+              <th scope="col" className="meta px-[10px] py-[20px] font-normal uppercase">Updated</th>
+              <th scope="col" className="px-[30px] py-[20px]"><span className="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const s = STATUS[r.status];
+              return (
+                <tr key={r.id} className="border-t border-[var(--a-line)]">
+                  <td className="px-[30px] py-[16px]">
+                    <Link href={`${base}/${r.id}`} className="text-ink no-underline hover:text-cyan-700">
+                      {r.title}
+                    </Link>
+                  </td>
+                  <td className="px-[10px] py-[16px]"><Tag tone={s.tone}>{s.label}</Tag></td>
+                  <td className="px-[10px] py-[16px] whitespace-nowrap">{updatedLabel(r.updated_at)}</td>
+                  <td className="px-[30px] py-[16px] text-right">
+                    <DeleteButton title={r.title} action={remove.bind(null, r.id)} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {rows.length === 0 ? (
+          <div className="flex flex-col items-center px-[20px] py-[90px] text-center">
+            <span className="icon-tile size-[80px] rounded-[14px]">
+              <Archive size={36} weight="duotone" aria-hidden />
+            </span>
+            <p className="mt-[20px] text-[28px]">Nothing matches.</p>
+            <p className="text-ink/75 mt-[5px]">Create your first {noun} to get started.</p>
+            <Link
+              href={`${base}/new`}
+              className="bg-cyan mt-[25px] flex items-center gap-[8px] rounded-[8px] px-[22px] py-[14px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
+            >
+              <Plus size={18} weight="bold" aria-hidden /> New {noun}
+            </Link>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

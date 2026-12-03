@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowRight, Clock } from "@phosphor-icons/react/dist/ssr";
 import { ContentTable, Greeting, PipelineBoard, QuoteList, StatRail } from "@/components/admin";
 import { getAdminCounts, type ContentType } from "@/lib/queries/admin";
 import { getSiteContent } from "@/lib/queries/admin";
@@ -23,12 +25,20 @@ export default async function AdminOverview({ searchParams }: PageProps<"/admin"
   ]);
 
   return (
-    <div className="flex flex-col gap-[60px]">
-      <header className="flex flex-col gap-[15px]">
-        <Greeting />
-        <p className="text-ink/75 text-[19px] leading-[30px] md:text-[22px]">
-          {plural(counts.quotes, "new quote request")} and {plural(counts.drafts, "draft")} waiting
-          for review.
+    <div className="flex flex-col gap-[30px] pt-[30px]">
+      <header className="flex flex-wrap items-start justify-between gap-[15px]">
+        <div className="flex flex-col gap-[10px]">
+          <p className="eyebrow">
+            <span className="dot-live" /> Studio operations / Overview
+          </p>
+          <Greeting />
+          <p className="text-ink/80 text-[19px] leading-[30px] md:text-[22px]">
+            <span className="text-[var(--a-mint)]">{plural(counts.quotes, "new quote request")}</span> and{" "}
+            <strong className="font-medium">{plural(counts.drafts, "draft")}</strong> waiting for review.
+          </p>
+        </div>
+        <p className="meta flex items-center gap-[10px] rounded-[8px] bg-[var(--a-soft)] px-[18px] py-[12px] uppercase">
+          <Clock size={20} aria-hidden /> Sync: live
         </p>
       </header>
 
@@ -41,17 +51,27 @@ export default async function AdminOverview({ searchParams }: PageProps<"/admin"
         ]}
       />
 
-      <section aria-labelledby="pipeline-h">
-        <div className="mb-[20px] flex flex-wrap items-baseline justify-between gap-[10px]">
-          <h2 id="pipeline-h" className="text-[36px] leading-[44px]">
-            Client pipeline
-          </h2>
-          <p className="text-ink/75 text-[17px]">Idea → production, {counts.pipeline} active</p>
+      <section aria-labelledby="pipeline-h" className="panel p-[30px]">
+        <div className="mb-[20px] flex flex-wrap items-center justify-between gap-[10px]">
+          <div className="flex flex-wrap items-center gap-[15px]">
+            <h2 id="pipeline-h" className="text-[30px] leading-[40px]">
+              Client pipeline
+            </h2>
+            <span className="mono rounded-full bg-[var(--a-soft)] px-[12px] py-[5px] text-[14px]">
+              Idea → production
+            </span>
+          </div>
+          <p className="mono flex items-center gap-[10px] text-[14px]">
+            <span className="text-ink/75">{counts.pipeline} active</span>
+            <Link href="/admin/pipeline" className="text-ink flex items-center gap-[6px] no-underline hover:text-cyan-700">
+              Open board <ArrowRight size={16} aria-hidden />
+            </Link>
+          </p>
         </div>
-        <PipelineBoard items={items} />
+        <PipelineBoard items={items} compact />
       </section>
 
-      <div className="grid gap-x-[40px] gap-y-[60px] lg:grid-cols-[7fr_4fr]">
+      <div className="grid gap-[30px] lg:grid-cols-[7fr_4fr]">
         <ContentTable rows={rows} type={type} q={q || undefined} />
         <QuoteList quotes={quotes} />
       </div>

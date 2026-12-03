@@ -29,6 +29,12 @@ export type Database = {
  Update: {id?: string; content?: Json; revision?: number; updated_at?: string}
  Relationships: []
  ComputedFields: never
+ },"site_settings": {
+ Row: {id: string; content: Json; updated_at: string}
+ Insert: {id: string; content: Json; updated_at?: string}
+ Update: {id?: string; content?: Json; updated_at?: string}
+ Relationships: []
+ ComputedFields: never
  },"admins": {
                   Row: {
                     "user_id": string
