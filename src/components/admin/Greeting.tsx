@@ -15,7 +15,7 @@ function greeting(): string {
 export function Greeting() {
   const text = useSyncExternalStore(noop, greeting, () => "Welcome back.");
   return (
-    <h1 className="text-[40px] leading-[46px] tracking-[-0.02em] md:text-[72px] md:leading-[78px]">
+    <h1 className="text-[34px] leading-[40px] font-medium tracking-[-0.02em] md:text-[64px] md:leading-[64px]">
       {text}
     </h1>
   );

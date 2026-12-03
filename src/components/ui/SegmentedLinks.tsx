@@ -15,6 +15,7 @@ export function SegmentedLinks({
 }) {
   return (
     <nav
+      data-seg
       aria-label={label}
       className={clsx("inline-flex rounded-md bg-neutral-200 p-[3px]", className)}
     >
