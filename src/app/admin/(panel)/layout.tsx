@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Sidebar, TopBar } from "@/components/admin";
-import { requireStudioViewer } from "@/lib/auth";
 import { StudioPreview } from "@/components/admin/StudioPreview";
+import { requireStudioViewer } from "@/lib/auth";
 import { getAdminCounts } from "@/lib/queries/admin";
+import { AdminRoot } from "@/components/admin/AdminRoot";
 import "../studio.css";
+import "../admin.css";
 
 export const metadata: Metadata = {
-  title: { default: "Studio", template: "%s — Smidify Studio" },
+  title: { default: "Admin", template: "%s — Smidify admin" },
   robots: { index: false },
 };
 
@@ -18,24 +20,26 @@ async function Shell({ children }: { children: React.ReactNode }) {
   ]);
   return (
     <StudioPreview enabled={viewer.preview}>
-      <div className="studio-shell">
-        <a href="#studio-main" className="studio-skip">
+      <AdminRoot>
+        <a href="#studio-main" className="sr-only focus:not-sr-only">
           Skip to content
         </a>
-        <Sidebar counts={counts} email={viewer.email} />
-        <div className="studio-workspace">
-          <TopBar />
-          {viewer.preview ? (
-            <p role="status" className="studio-preview-banner">
-              Local preview · Sample data · Saving, uploads, and publishing are
-              disabled.
-            </p>
-          ) : null}
-          <main id="studio-main" className="studio-main" tabIndex={-1}>
-            {children}
-          </main>
+        <div className="mx-auto grid max-w-[1760px] md:grid-cols-[320px_1fr]">
+          <Sidebar counts={counts} email={viewer.email} />
+          <div className="min-w-0 px-4 pb-[60px] md:px-[30px]">
+            <TopBar />
+            {viewer.preview && (
+              <p role="status" className="well mb-4 p-3">
+                Local preview · Sample data · Saving, uploads, and publishing
+                are disabled.
+              </p>
+            )}
+            <main id="studio-main" tabIndex={-1}>
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </AdminRoot>
     </StudioPreview>
   );
 }

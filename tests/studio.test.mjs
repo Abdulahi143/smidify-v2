@@ -388,6 +388,7 @@ test("settings reject a stale revision before writing and preserve other website
   draft.content.copy.heroTitle = "Keep this approved headline";
   let writes = 0;
   const actions = loadSource("src/lib/actions/settings.ts", {
+    "@/lib/validation/settings": loadSource("src/lib/validation/settings.ts"),
     "@/lib/auth": { requireAdmin: async () => ({}) },
     "@/lib/validation/studio": studioValidation,
     "./company": {

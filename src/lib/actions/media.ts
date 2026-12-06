@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { mediaObjectSchema } from "@/lib/validation/studio";
-import { listMedia } from "@/lib/queries/media";
+import { listMediaFolder } from "@/lib/queries/media";
 
 export async function browseMedia(folder: string) {
-  return listMedia(folder);
+  return listMediaFolder(folder);
 }
 
 export async function deleteMedia(input: string): Promise<void> {

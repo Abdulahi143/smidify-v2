@@ -17,6 +17,7 @@ export function Segmented<T extends string>({
 }) {
   return (
     <div
+      data-seg
       role="radiogroup"
       aria-label={label}
       className={clsx(
