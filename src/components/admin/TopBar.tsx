@@ -7,7 +7,7 @@ export function TopBar() {
     <div className="flex flex-wrap items-center gap-[15px] py-[15px] md:py-[15px]">
       <form action="/admin" role="search" className="relative w-full max-w-[560px] min-w-0 md:flex-1">
         <label htmlFor="admin-search" className="sr-only">
-          Search projects, posts, requests
+          Search projects and posts
         </label>
         <MagnifyingGlass
           size={20}
@@ -18,7 +18,7 @@ export function TopBar() {
           id="admin-search"
           name="q"
           type="search"
-          placeholder="Search projects, posts, requests"
+          placeholder="Search projects and posts"
           className="bg-[var(--a-field)] text-ink placeholder:text-ink/55 w-full rounded-[8px] py-[13px] pr-[15px] pl-[50px] text-[16px]"
         />
       </form>
@@ -35,6 +35,7 @@ export function TopBar() {
       >
         <Plus size={18} weight="bold" aria-hidden /> <span className="max-sm:sr-only">New project</span>
       </Link>
+      <Link href="/" className="mono text-ink/85 hover:text-ink">View site</Link>
       <ThemeToggle />
       <span className="bg-cyan grid size-[40px] place-items-center rounded-full text-white" aria-hidden>
         <User size={20} weight="duotone" />

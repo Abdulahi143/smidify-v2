@@ -1,3 +1,4 @@
+import { isLocalStudioPreview } from "@/lib/studio-preview";
 import { requireAdmin } from "@/lib/auth";
 import { defaultSettings, settingsSchema, type SiteSettings } from "@/lib/validation/settings";
 
@@ -9,6 +10,7 @@ export type SettingsResult = {
 };
 
 export async function getSiteSettings(): Promise<SettingsResult> {
+  if (await isLocalStudioPreview()) return { settings: defaultSettings, updatedAt: null, missingTable: false };
   const { supabase } = await requireAdmin();
   const { data, error } = await supabase
     .from("site_settings")

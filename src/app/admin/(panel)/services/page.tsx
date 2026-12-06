@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { NewService } from "@/components/admin/NewService";
 import { ServiceEditor } from "@/components/admin";
 import { Skeleton } from "@/components/ui";
 import { getAdminServices } from "@/lib/queries/admin-content";
@@ -10,6 +11,7 @@ async function ServiceList() {
   const services = await getAdminServices();
   return (
     <>
+      <NewService nextSort={services.reduce((max, service) => Math.max(max, service.sort), -1) + 1} />
       {services.map((s) => (
         <ServiceEditor key={s.id} service={s} />
       ))}

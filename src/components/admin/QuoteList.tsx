@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowBendUpLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+
 import { relativeTime } from "@/lib/format";
-import { moveQuoteToIdea } from "@/lib/actions";
+import { QuoteActions } from "./QuoteActions";
 import type { QuoteRequest } from "@/lib/queries/quotes";
 
 const initials = (s: string) => s.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase();
@@ -38,22 +38,7 @@ export function QuoteList({ quotes }: { quotes: QuoteRequest[] }) {
                     New
                   </span>
                 </div>
-                <div className="mt-[15px] grid grid-cols-2 gap-[10px]">
-                  <a
-                    href={`mailto:${q.email}?subject=${encodeURIComponent("Your Smidify quote request")}`}
-                    className="text-ink flex items-center justify-center gap-[8px] rounded-[6px] bg-[var(--a-soft)] py-[13px] font-mono text-[14px] no-underline hover:bg-[var(--a-soft-hover)] hover:text-ink"
-                  >
-                    <ArrowBendUpLeft size={18} aria-hidden /> Reply
-                  </a>
-                  <form action={moveQuoteToIdea.bind(null, q.id)} className="contents">
-                    <button
-                      type="submit"
-                      className="bg-cyan flex cursor-pointer items-center justify-center gap-[8px] rounded-[6px] py-[13px] text-[14px] text-white hover:bg-cyan-600"
-                    >
-                      <ArrowRight size={18} aria-hidden /> Move to Idea
-                    </button>
-                  </form>
-                </div>
+                <div className="mt-[15px]"><QuoteActions id={q.id} email={q.email} /></div>
               </li>
             );
           })}

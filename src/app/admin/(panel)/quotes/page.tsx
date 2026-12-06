@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Archive, ArrowBendUpLeft, At } from "@phosphor-icons/react/dist/ssr";
-import { setQuoteHandled } from "@/lib/actions";
+import { At } from "@phosphor-icons/react/dist/ssr";
+import { QuoteActions } from "@/components/admin/QuoteActions";
 import { relativeTime } from "@/lib/format";
 import { getAllQuoteRequests } from "@/lib/queries/admin-content";
 
@@ -66,22 +66,7 @@ export default async function QuotesPage() {
               <p className="meta flex items-center gap-[8px] uppercase">
                 <At size={16} aria-hidden /> {q.kind || "External inquiry"} · {q.email}
               </p>
-              <div className="flex gap-[10px]">
-                <a
-                  href={`mailto:${q.email}?subject=${encodeURIComponent("Your Smidify quote request")}`}
-                  className="bg-cyan flex items-center gap-[8px] rounded-[6px] px-[20px] py-[12px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
-                >
-                  <ArrowBendUpLeft size={18} aria-hidden /> Reply
-                </a>
-                <form action={setQuoteHandled.bind(null, q.id, !q.handled)}>
-                  <button
-                    type="submit"
-                    className="text-ink flex cursor-pointer items-center gap-[8px] rounded-[6px] bg-[var(--a-soft)] px-[20px] py-[12px] text-[15px] hover:bg-[var(--a-soft-hover)]"
-                  >
-                    <Archive size={18} aria-hidden /> {q.handled ? "Mark unhandled" : "Mark handled"}
-                  </button>
-                </form>
-              </div>
+              <QuoteActions id={q.id} email={q.email} handled={q.handled} showHandled />
             </div>
           </li>
         ))}

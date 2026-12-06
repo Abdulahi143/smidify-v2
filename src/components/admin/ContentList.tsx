@@ -58,9 +58,10 @@ export function ContentList({
             <input
               id="list-q"
               name="q"
+              maxLength={100}
               type="search"
               defaultValue={q}
-              placeholder="Search title, tag, or status…"
+              placeholder="Search titles…"
               className="bg-[var(--a-field)] text-ink placeholder:text-ink/55 w-full rounded-[8px] py-[13px] pr-[15px] pl-[44px] text-[15px]"
             />
             {status ? <input type="hidden" name="status" value={status} /> : null}
@@ -74,7 +75,7 @@ export function ContentList({
         </div>
       </div>
 
-      <div className="panel overflow-hidden">
+      <div className="panel overflow-x-auto">
         <table className="w-full text-left">
           <caption className="sr-only">{kind}</caption>
           <thead>
@@ -111,12 +112,12 @@ export function ContentList({
               <Archive size={36} weight="duotone" aria-hidden />
             </span>
             <p className="mt-[20px] text-[28px]">Nothing matches.</p>
-            <p className="text-ink/75 mt-[5px]">Create your first {noun} to get started.</p>
+            <p className="text-ink/75 mt-[5px]">{q || status ? "Try a different search or clear the filters." : "Create your first " + noun + " to get started."}</p>
             <Link
-              href={`${base}/new`}
+              href={q || status ? base : `${base}/new`}
               className="bg-cyan mt-[25px] flex items-center gap-[8px] rounded-[8px] px-[22px] py-[14px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
             >
-              <Plus size={18} weight="bold" aria-hidden /> New {noun}
+              {q || status ? "Clear filters" : <> <Plus size={18} weight="bold" aria-hidden /> New {noun}</>}
             </Link>
           </div>
         ) : null}

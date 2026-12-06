@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import clsx from "clsx";
 import { useEffect, useId, useState, useTransition } from "react";
 import {
@@ -186,6 +187,7 @@ export function SettingsForm({
             {s.label}
           </a>
         ))}
+        <Link href="/admin/settings/website" className="text-ink rounded-[8px] bg-[var(--a-btn)] px-[18px] py-[10px] no-underline hover:bg-[var(--a-btn-hover)]">Website &amp; password</Link>
       </nav>
 
       {missingTable ? (

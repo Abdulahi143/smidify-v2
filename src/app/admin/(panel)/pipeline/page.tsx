@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Plus, Receipt } from "@phosphor-icons/react/dist/ssr";
+import { PipelineItemEditor } from "@/components/admin/PipelineItemEditor";
 import { PipelineBoard } from "@/components/admin";
 import { SegmentedLinks } from "@/components/ui";
 import { KIND_FILTERS, isKind, type ProjectKind } from "@/lib/content/kinds";
@@ -23,7 +24,9 @@ function hasKind(item: PipelineItem, kind: ProjectKind) {
   return ALIASES[kind].some((a) => words.includes(a));
 }
 
-export default function PipelinePage({ searchParams }: PageProps<"/admin/pipeline">) {
+export default function PipelinePage({
+  searchParams,
+}: PageProps<"/admin/pipeline">) {
   return (
     <Suspense fallback={<div className="pt-[15px]" aria-busy="true" />}>
       <PipelineContent searchParams={searchParams} />
@@ -31,11 +34,18 @@ export default function PipelinePage({ searchParams }: PageProps<"/admin/pipelin
   );
 }
 
-async function PipelineContent({ searchParams }: { searchParams: PageProps<"/admin/pipeline">["searchParams"] }) {
+async function PipelineContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/admin/pipeline">["searchParams"];
+}) {
   const { kind: raw } = await searchParams;
   const kind = typeof raw === "string" && isKind(raw) ? raw : "";
 
-  const [all, counts] = await Promise.all([getPipelineItems(), getAdminCounts()]);
+  const [all, counts] = await Promise.all([
+    getPipelineItems(),
+    getAdminCounts(),
+  ]);
   const items = kind ? all.filter((i) => hasKind(i, kind)) : all;
 
   return (
@@ -44,18 +54,23 @@ async function PipelineContent({ searchParams }: { searchParams: PageProps<"/adm
         <div className="flex flex-col gap-[10px]">
           <p className="eyebrow">Studio operations / 7-stage flow</p>
           <div className="flex flex-wrap items-center gap-[15px]">
-            <h1 className="text-[32px] leading-[38px] md:text-[44px] md:leading-[48px]">Client pipeline</h1>
+            <h1 className="text-[32px] leading-[38px] md:text-[44px] md:leading-[48px]">
+              Client pipeline
+            </h1>
             <span className="mono rounded-full bg-[var(--a-soft)] px-[14px] py-[7px] text-[14px]">
               Idea → production, {all.length} active
             </span>
           </div>
         </div>
-        <Link
-          href="/admin/projects/new"
-          className="bg-cyan flex items-center gap-[8px] rounded-[8px] px-[22px] py-[14px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
-        >
-          <Plus size={18} weight="bold" aria-hidden /> New project
-        </Link>
+        <div className="flex flex-wrap gap-[10px]">
+          <PipelineItemEditor />
+          <Link
+            href="/admin/projects/new"
+            className="bg-cyan flex items-center gap-[8px] rounded-[8px] px-[22px] py-[14px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
+          >
+            <Plus size={18} weight="bold" aria-hidden /> New project
+          </Link>
+        </div>
       </header>
 
       {counts.quotes > 0 ? (
@@ -65,13 +80,16 @@ async function PipelineContent({ searchParams }: { searchParams: PageProps<"/adm
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="flex items-center gap-[10px] text-[22px] leading-[30px]">
-              <span className="dot-live" /> {counts.quotes} Quote Request{counts.quotes === 1 ? "" : "s"} Waiting
+              <span className="dot-live" /> {counts.quotes} Quote Request
+              {counts.quotes === 1 ? "" : "s"} Waiting
             </h2>
-            <p className="text-ink/75 text-[15px]">Inbound client briefs ready for triage into Stage 01 Idea.</p>
+            <p className="text-ink/75 text-[15px]">
+              Inbound client briefs ready for triage into Stage 01 Idea.
+            </p>
           </div>
           <Link
             href="/admin/quotes"
-            className="text-ink flex items-center gap-[10px] rounded-[8px] bg-[var(--a-soft)] px-[20px] py-[14px] font-mono text-[15px] no-underline hover:bg-[var(--a-soft-hover)] hover:text-ink"
+            className="text-ink hover:text-ink flex items-center gap-[10px] rounded-[8px] bg-[var(--a-soft)] px-[20px] py-[14px] font-mono text-[15px] no-underline hover:bg-[var(--a-soft-hover)]"
           >
             Review &amp; Move to Idea <ArrowRight size={18} aria-hidden />
           </Link>

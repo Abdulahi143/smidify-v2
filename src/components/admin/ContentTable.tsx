@@ -42,7 +42,7 @@ export function ContentTable({
         <SegmentedLinks options={options} value={type} label="Content type" />
       </div>
 
-      <div className="well mt-[20px] overflow-hidden">
+      <div className="well mt-[20px] overflow-x-auto">
         <table className="w-full text-left text-[16px]">
           <thead>
             <tr className="bg-[var(--a-soft)]">

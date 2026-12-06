@@ -17,6 +17,7 @@ import {
   VectorTwo,
   File as FileIcon,
 } from "@phosphor-icons/react";
+import { useStudioPreview } from "./StudioPreview";
 import { deleteMedia } from "@/lib/actions/media";
 import { formatBytes } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
@@ -39,6 +40,7 @@ const folderLabel = (f: string) => FOLDER_LABEL[f] ?? f.charAt(0).toUpperCase() 
 type Sort = "new" | "old" | "name" | "size";
 
 export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
+  const local = useStudioPreview();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [folder, setFolder] = useState("all");
@@ -78,7 +80,7 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
 
   async function upload(files: FileList | File[]) {
     const list = Array.from(files);
-    if (!list.length) return;
+    if (local || busy || !list.length) return;
     setBusy(true);
     setError(undefined);
     const failures: string[] = [];
@@ -100,7 +102,7 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "")
           .slice(0, 60) || "asset";
-      const { error: err } = await storage.upload(`library/${stem}-${crypto.randomUUID().slice(0, 8)}.${ext}`, file, {
+      const { error: err } = await storage.upload(`${folder === "all" ? "library" : folder}/${stem}-${crypto.randomUUID().slice(0, 8)}.${ext}`, file, {
         contentType: file.type,
         cacheControl: "31536000",
       });
@@ -113,7 +115,7 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
 
   async function copy(path: string) {
     try {
-      await navigator.clipboard.writeText(mediaUrl(path));
+      await navigator.clipboard.writeText(new URL(mediaUrl(path), window.location.origin).href);
       setCopied(path);
       setTimeout(() => setCopied((c) => (c === path ? undefined : c)), 1800);
     } catch {
@@ -123,10 +125,16 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
 
   function remove(path: string) {
     start(async () => {
-      const res = await deleteMedia(path);
-      setConfirming(undefined);
-      if (!res.ok) setError(res.message ?? "Could not delete.");
-      else router.refresh();
+      if (local) return;
+      try {
+        await deleteMedia(path);
+        setError(undefined);
+        router.refresh();
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Could not delete.");
+      } finally {
+        setConfirming(undefined);
+      }
     });
   }
 
@@ -143,7 +151,7 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
       {confirming === a.path ? (
         <button
           type="button"
-          disabled={pending}
+          disabled={pending || local}
           onClick={() => remove(a.path)}
           className="text-magenta cursor-pointer rounded-[6px] bg-[var(--a-soft)] px-[10px] py-[6px] text-[13px] disabled:opacity-45"
         >
@@ -152,6 +160,7 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
       ) : (
         <button
           type="button"
+          disabled={local}
           onClick={() => setConfirming(a.path)}
           aria-label={`Delete ${a.name}`}
           className="text-ink/80 hover:text-magenta grid size-[32px] cursor-pointer place-items-center rounded-[6px] hover:bg-[var(--a-soft)]"
@@ -223,6 +232,7 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
         <span className="flex-1" />
         <input
           ref={inputRef}
+          disabled={local || busy}
           type="file"
           multiple
           accept={ACCEPT}
@@ -236,7 +246,7 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
         />
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || local}
           onClick={() => inputRef.current?.click()}
           className="bg-cyan flex cursor-pointer items-center gap-[8px] rounded-[8px] px-[20px] py-[12px] text-[15px] text-white hover:bg-cyan-600 disabled:cursor-wait disabled:opacity-60"
         >
@@ -368,6 +378,9 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
+        disabled={local || busy}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); void upload(e.dataTransfer.files); }}
         className="panel flex cursor-pointer flex-col items-center gap-[10px] p-[40px] text-center"
       >
         <span className="icon-tile">
