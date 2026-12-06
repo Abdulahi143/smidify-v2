@@ -50,8 +50,9 @@ Use `npm run dev` for the normal authenticated flow.
 
 Without both Supabase environment variables, `/admin` redirects to a setup message
 at `/admin/login`. No admin authentication is bypassed and no fake writes are made.
-Apply **all four migrations**, including `0004_company_content.sql`, before using
-the website editor.
+Apply the migrations in order. The website editor uses
+`0004_company_content.sql`. Saving the studio profile and quote routing settings
+requires `0005_site_settings.sql`.
 
 Routes under `/admin` require a Supabase Auth user listed in the `admins` table.
 
@@ -73,7 +74,7 @@ Images upload from the browser to the public `media` bucket (`projects/{id}/…`
 
 ## Deploy (Vercel + Supabase)
 
-1. Create a Supabase project, then `supabase link --project-ref <ref>` and `supabase db push` (applies all three migrations, including media alt text and quote phone numbers).
+1. Create a Supabase project, then `supabase link --project-ref <ref>` and `supabase db push` (applies the migrations in `supabase/migrations/`).
 2. Optionally seed: run `supabase/seed.sql` in the SQL editor.
 3. Import the repo in Vercel and set the three environment variables above (Production and Preview).
 4. Add the first admin (see above) and set Supabase Auth → URL Configuration → Site URL to the Vercel domain.
@@ -83,12 +84,12 @@ Images upload from the browser to the public `media` bucket (`projects/{id}/…`
 
 - **Projects and posts:** create, search, filter, save drafts, upload or reuse media, preview, publish, and delete with confirmation.
 - **Website:** edit the current homepage copy, navigation, team captions, metadata and milestones through a versioned draft, then publish.
-- **Settings:** update contact email, SEO title/description and footer tagline through that same website draft; change the signed-in admin’s password; inspect connection status. Publishing settings also publishes any other saved website draft changes. Revision checks prevent overwriting edits from another session.
+- **Settings:** manage the studio profile and quote routing. Open **Website & password** to update the public contact email, SEO title/description and footer tagline through the website draft; change the signed-in admin’s password; inspect connection status. Publishing settings also publishes any other saved website draft changes. Revision checks prevent overwriting edits from another session.
 - **Services:** add, update, order and delete services. These changes affect the public services page immediately.
 - **Pipeline:** add, edit, delete and move client/project items across stages using drag handles or the stage selector. Quote requests can be converted into ideas.
 - **Media:** browse bucket folders, upload images, copy URLs and choose existing assets from content editors. Delete only images that are not referenced by a project or post. Removing an image from a content field does not delete the underlying shared asset.
 
-No additional migration is needed for Settings, Media or the new service/pipeline controls; apply the four existing migrations. Live Auth, Storage permissions and database writes still need verification against the intended Supabase project. Local preview checks exercise fictional records and keep real writes disabled.
+Live Auth, Storage permissions and database writes still need verification against the intended Supabase project. Local preview checks exercise fictional records and keep real writes disabled.
 
 ## Design preview content
 
