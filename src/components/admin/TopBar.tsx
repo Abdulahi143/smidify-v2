@@ -1,45 +1,73 @@
+"use client";
+
 import Link from "next/link";
-import { ThemeToggle } from "./ThemeToggle";
-import { MagnifyingGlass, PencilLine, Plus, User } from "@phosphor-icons/react/dist/ssr";
+import { usePathname } from "next/navigation";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { SignOut } from "@phosphor-icons/react/dist/ssr/SignOut";
+import { signOut } from "@/lib/actions";
+
+const titles: Record<string, string> = {
+  pipeline: "Client pipeline",
+  projects: "Projects",
+  website: "Website & milestones",
+  posts: "Blog posts",
+  services: "Services",
+  quotes: "Quote requests",
+  media: "Media library",
+  settings: "Settings",
+};
 
 export function TopBar() {
+  const pathname = usePathname();
+  const [, , section, item] = pathname.split("/");
+  const title = (section ? titles[section] : undefined) ?? "Overview";
   return (
-    <div className="flex flex-wrap items-center gap-[15px] py-[15px] md:py-[15px]">
-      <form action="/admin" role="search" className="relative w-full max-w-[560px] min-w-0 md:flex-1">
-        <label htmlFor="admin-search" className="sr-only">
-          Search projects and posts
-        </label>
-        <MagnifyingGlass
-          size={20}
-          aria-hidden
-          className="text-ink/60 pointer-events-none absolute top-1/2 left-[15px] -translate-y-1/2"
-        />
-        <input
-          id="admin-search"
-          name="q"
-          type="search"
-          placeholder="Search projects and posts"
-          className="bg-[var(--a-field)] text-ink placeholder:text-ink/55 w-full rounded-[8px] py-[13px] pr-[15px] pl-[50px] text-[16px]"
-        />
-      </form>
-      <div className="hidden flex-1 md:block" />
-      <Link
-        href="/admin/posts/new"
-        className="text-ink flex items-center gap-[8px] rounded-[8px] bg-[var(--a-btn)] px-[18px] py-[12px] font-mono text-[15px] no-underline hover:bg-[var(--a-btn-hover)] hover:text-ink"
-      >
-        <PencilLine size={18} weight="duotone" aria-hidden /> <span className="max-sm:sr-only">New post</span>
-      </Link>
-      <Link
-        href="/admin/projects/new"
-        className="bg-cyan flex items-center gap-[8px] rounded-[8px] px-[18px] py-[12px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
-      >
-        <Plus size={18} weight="bold" aria-hidden /> <span className="max-sm:sr-only">New project</span>
-      </Link>
-      <Link href="/" className="mono text-ink/85 hover:text-ink">View site</Link>
-      <ThemeToggle />
-      <span className="bg-cyan grid size-[40px] place-items-center rounded-full text-white" aria-hidden>
-        <User size={20} weight="duotone" />
-      </span>
-    </div>
+    <header className="studio-topbar">
+      <nav aria-label="Breadcrumb" className="studio-breadcrumb">
+        <Link href="/admin">Studio</Link>
+        <CaretRight size={12} aria-hidden="true" />
+        {item ? (
+          <>
+            <Link href={`/admin/${section}`}>{title}</Link>
+            <CaretRight size={12} aria-hidden="true" />
+            <span>{item === "new" ? "Create" : "Edit"}</span>
+          </>
+        ) : (
+          <span>{title}</span>
+        )}
+      </nav>
+      <div className="studio-topbar-actions">
+        <form action="/admin" role="search" className="studio-search">
+          <MagnifyingGlass size={17} aria-hidden="true" />
+          <label htmlFor="admin-search" className="sr-only">
+            Search projects and posts
+          </label>
+          <input
+            id="admin-search"
+            name="q"
+            type="search"
+            placeholder="Search content…"
+            maxLength={100}
+          />
+        </form>
+        <Link
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="studio-site-link"
+          aria-label="View website in a new tab"
+        >
+          View website
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+        <form action={signOut} className="studio-mobile-signout">
+          <button type="submit" aria-label="Sign out" title="Sign out">
+            <SignOut size={18} aria-hidden="true" />
+          </button>
+        </form>
+      </div>
+    </header>
   );
 }
