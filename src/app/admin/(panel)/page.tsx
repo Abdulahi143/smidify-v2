@@ -1,5 +1,5 @@
-import { StudioOverview } from "@/components/admin/StudioOverview";
 import { requireStudioViewer } from "@/lib/auth";
+import { StudioOverview } from "@/components/admin/StudioOverview";
 import { getAdminCounts, type ContentType } from "@/lib/queries/admin";
 import { getSiteContent } from "@/lib/queries/admin";
 import { getPipelineItems } from "@/lib/queries/pipeline";
@@ -12,12 +12,12 @@ function parseType(v: string | string[] | undefined): ContentType {
 export default async function AdminOverview({
   searchParams,
 }: PageProps<"/admin">) {
+  await requireStudioViewer();
   const params = await searchParams;
   const type = parseType(params.type);
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
 
-  const [viewer, counts, items, rows, quotes] = await Promise.all([
-    requireStudioViewer(),
+  const [counts, items, rows, quotes] = await Promise.all([
     getAdminCounts(),
     getPipelineItems(),
     getSiteContent(type, q || undefined),
@@ -26,7 +26,6 @@ export default async function AdminOverview({
 
   return (
     <StudioOverview
-      preview={viewer.preview}
       counts={counts}
       items={items}
       rows={rows}
