@@ -4,7 +4,6 @@ import { useStudioPreview } from "./StudioPreview";
 
 import clsx from "clsx";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Bug, Code, Compass, Lightbulb, Palette, RocketLaunch, Sparkle, type Icon } from "@phosphor-icons/react";
 import { DotsSixVertical } from "@phosphor-icons/react/dist/ssr/DotsSixVertical";
 import { useRouter } from "next/navigation";
 import {
@@ -48,16 +47,6 @@ function applyMove(
   return items.map((i) => renumbered.get(i.id) ?? i);
 }
 
-const STAGE_UI: Record<string, { icon: Icon; hint: string }> = {
-  idea: { icon: Lightbulb, hint: "Drop brief or move quote here" },
-  discovery: { icon: Compass, hint: "Scope & architecture phase" },
-  design: { icon: Palette, hint: "UI systems & art direction" },
-  build: { icon: Code, hint: "Engineering & CMS integration" },
-  test: { icon: Bug, hint: "QA, performance & UAT" },
-  launch: { icon: RocketLaunch, hint: "Production deploy & handoff" },
-  care: { icon: Sparkle, hint: "Support & iteration" },
-};
-
 function meta(item: PipelineItem) {
   return [item.kind, item.due_note].filter(Boolean).join(" · ");
 }
@@ -65,10 +54,10 @@ function meta(item: PipelineItem) {
 function CardBody({ item }: { item: PipelineItem }) {
   return (
     <>
-      <span className="block text-[15px] leading-[22px] font-semibold">
+      <span className="block text-[12px] leading-[22px] font-medium">
         {item.name}
       </span>
-      <span className="text-ink/70 mt-[5px] block text-[13px] leading-5">
+      <span className="text-ink/70 mt-[5px] block text-[10px] leading-5">
         {meta(item)}
       </span>
     </>
@@ -96,7 +85,7 @@ function ItemCard({
         drop.setNodeRef(node);
       }}
       className={clsx(
-        "bg-[var(--a-raised)] cursor-grab p-[15px]",
+        "studio-pipeline-card cursor-grab p-[15px]",
         drag.isDragging && "opacity-45",
         drop.isOver && !drag.isDragging && "ring-cyan ring-2 ring-inset",
       )}
@@ -140,62 +129,54 @@ function ItemCard({
 function Column({
   stage,
   items,
-  compact,
   pending,
   onMove,
 }: {
   stage: (typeof PROCESS_STAGES)[number];
   items: PipelineItem[];
-  compact?: boolean;
   pending: boolean;
   onMove: MoveItem;
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id: `${COLUMN_PREFIX}${stage.key}` });
-  const ui = STAGE_UI[stage.key];
-  const StageIcon = ui?.icon ?? Sparkle;
+  const { setNodeRef, isOver } = useDroppable({
+    id: `${COLUMN_PREFIX}${stage.key}`,
+  });
   return (
-    <section aria-label={stage.name} className="min-w-[170px]">
-      <h3
-        className={clsx(
-          "mono flex items-center justify-between rounded-[8px] px-[12px] text-[15px] font-normal",
-          compact ? "bg-[var(--a-soft)] py-[14px]" : "bg-[var(--a-side)] py-[11px]",
-        )}
-      >
-        <span className="truncate">
-          <span className="text-cyan-700 mr-[6px] text-[12px]">{stage.num}</span>
+    <section
+      aria-label={stage.name}
+      className="studio-pipeline-column min-w-[170px]"
+      data-stage={stage.key}
+    >
+      <h3 className="studio-pipeline-column-title">
+        <span>
+          <span className="studio-stage-dot" aria-hidden="true" />
           {stage.name}
         </span>
-        <span className="badge-dim">{items.length}</span>
+        <span className="studio-count">{items.length}</span>
       </h3>
-      {compact ? null : (
-        <div
-          ref={setNodeRef}
-          className={clsx(
-            "mt-[10px] flex min-h-[570px] flex-col gap-[10px] rounded-[10px] bg-[var(--a-well)] p-[10px]",
-            isOver && "bg-cyan-100",
-          )}
-        >
-          {items.map((item) => (
-            <ItemCard key={item.id} item={item} pending={pending} onMove={onMove} />
-          ))}
-          {items.length === 0 ? (
-            <div className="my-auto flex flex-col items-center px-[10px] text-center">
-              <span className="icon-tile size-[50px] bg-[var(--a-soft)]">
-                <StageIcon size={22} weight="duotone" aria-hidden />
-              </span>
-              <p className="mono text-ink/75 mt-[20px] text-[13px] leading-[20px]">
-                No projects in {stage.name}
-              </p>
-              <p className="text-ink/60 mt-[10px] text-[15px] leading-[23px]">{ui?.hint}</p>
-            </div>
-          ) : null}
-        </div>
-      )}
+      <div
+        ref={setNodeRef}
+        className={clsx(
+          "studio-pipeline-drop flex min-h-[80px] flex-col gap-[10px] rounded-md",
+          isOver && "bg-cyan-100/60",
+        )}
+      >
+        {items.map((item) => (
+          <ItemCard
+            key={item.id}
+            item={item}
+            pending={pending}
+            onMove={onMove}
+          />
+        ))}
+        {items.length === 0 ? (
+          <p className="studio-pipeline-empty">No projects</p>
+        ) : null}
+      </div>
     </section>
   );
 }
 
-export function PipelineBoard({ items, compact = false }: { items: PipelineItem[]; compact?: boolean }) {
+export function PipelineBoard({ items }: { items: PipelineItem[] }) {
   const local = useStudioPreview();
   const [optimistic, addMove] = useOptimistic(items, applyMove);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -300,7 +281,6 @@ export function PipelineBoard({ items, compact = false }: { items: PipelineItem[
               key={stage.key}
               stage={stage}
               items={col}
-              compact={compact}
               pending={pending || local}
               onMove={moveItem}
             />

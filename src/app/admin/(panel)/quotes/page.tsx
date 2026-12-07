@@ -1,73 +1,74 @@
 import type { Metadata } from "next";
-import { At } from "@phosphor-icons/react/dist/ssr";
+import { connection } from "next/server";
+import { Tray } from "@phosphor-icons/react/dist/ssr/Tray";
 import { QuoteActions } from "@/components/admin/QuoteActions";
 import { relativeTime } from "@/lib/format";
 import { getAllQuoteRequests } from "@/lib/queries/admin-content";
 
 export const metadata: Metadata = { title: "Quote requests" };
 
+// Studio pages wait for the request and viewer identity before rendering.
+export const instant = false;
+
 export default async function QuotesPage() {
+  await connection();
   const quotes = await getAllQuoteRequests();
-  const open = quotes.filter((q) => !q.handled).length;
-  const done = quotes.length - open;
   return (
-    <div className="flex flex-col gap-[20px] pt-[15px]">
-      <header className="flex flex-wrap items-start justify-between gap-[20px]">
-        <div className="flex max-w-[800px] flex-col gap-[10px]">
-          <p className="eyebrow">
-            01 / Inbound triage <span className="dot-live" /> <span className="text-[var(--a-mint)]">Live queue</span>
-          </p>
-          <h1 className="text-[32px] leading-[38px] md:text-[44px] md:leading-[48px]">Quote Requests</h1>
-          <p className="text-ink/75 text-[17px] leading-[26px]">
-            Review incoming client inquiries, qualify studio leads, or route spam and low-signal messages out of
-            your active pipeline.
-          </p>
-        </div>
-        <div className="panel mono w-full p-[20px] sm:w-auto sm:min-w-[270px]">
-          <p className="meta text-[11px] uppercase">Triage velocity</p>
-          <p className="mt-[10px] flex items-center gap-[12px]">
-            <span className="font-grotesk text-[34px] leading-none">{open}</span>
-            <span className="text-[var(--a-mint)] text-[12px] uppercase">Pending review</span>
+    <div className="studio-content-page">
+      <header className="studio-page-header">
+        <div>
+          <p className="studio-eyebrow">Your inbox</p>
+          <h1>Quote requests</h1>
+          <p className="studio-description">
+            Start a conversation, move an idea forward, or mark a request
+            handled.
           </p>
         </div>
       </header>
-
-      <div className="flex flex-wrap items-center justify-between gap-[15px]">
-        <p className="mono flex gap-[10px] text-[15px]" aria-label="Summary">
-          <span className="bg-cyan rounded-full px-[18px] py-[10px] text-white">All ({quotes.length})</span>
-          <span className="rounded-full bg-[var(--a-soft)] px-[18px] py-[10px]">Unread ({open})</span>
-          <span className="rounded-full bg-[var(--a-soft)] px-[18px] py-[10px]">Handled ({done})</span>
-        </p>
-        <p className="meta uppercase">Sorted by newest first</p>
-      </div>
-
-      {quotes.length === 0 ? <p className="text-ink/70">No requests yet.</p> : null}
-      <ul className="flex flex-col gap-[30px]">
+      {quotes.length === 0 ? (
+        <div className="studio-panel studio-empty">
+          <span className="studio-empty-icon">
+            <Tray size={26} aria-hidden="true" />
+          </span>
+          <h2>You&apos;re all caught up</h2>
+          <p>New requests from your website will appear here.</p>
+        </div>
+      ) : null}
+      <ul className="studio-quote-page-list">
         {quotes.map((q) => (
-          <li key={q.id} className={`panel p-[20px] sm:p-[30px] ${q.handled ? "opacity-70" : ""}`}>
-            <div className="flex flex-wrap items-center gap-[12px]">
-              {!q.handled ? <span className="dot-live" /> : null}
-              <h2 className="text-[26px] leading-[34px]">{q.company || q.name || q.email}</h2>
-              {q.phone ? (
-                <a href={`tel:${q.phone}`} className="mono text-ink rounded-full bg-[var(--a-field)] px-[12px] py-[4px] text-[14px] no-underline">
-                  {q.phone}
-                </a>
-              ) : null}
-              <span className="flex-1" />
-              <span className={q.handled ? "mono text-[12px] uppercase" : "mono bg-[var(--a-mint-bg)] rounded-full px-[14px] py-[4px] text-[12px] text-[var(--a-mint-fg)] uppercase"}>
-                {q.handled ? "Handled" : "Unread"}
+          <li
+            key={q.id}
+            className="studio-panel studio-quote-detail"
+            data-handled={q.handled}
+          >
+            <div className="studio-quote-meta">
+              <span>{q.kind || "Enquiry"}</span>
+              <time dateTime={q.created_at ?? undefined}>
+                {relativeTime(q.created_at)}
+              </time>
+              <span
+                className={`studio-status ${q.handled ? "" : "studio-status-published"}`}
+              >
+                {q.handled ? "Handled" : "New"}
               </span>
-              <span className="meta">{relativeTime(q.created_at)}</span>
             </div>
-            {q.message ? (
-              <p className="well text-ink/85 mt-[20px] p-[20px] text-[17px] leading-[29px]">{q.message}</p>
-            ) : null}
-            <div className="mt-[20px] flex flex-wrap items-center justify-between gap-[15px]">
-              <p className="meta flex items-center gap-[8px] uppercase">
-                <At size={16} aria-hidden /> {q.kind || "External inquiry"} · {q.email}
-              </p>
-              <QuoteActions id={q.id} email={q.email} handled={q.handled} showHandled />
-            </div>
+            <h2>{q.company || q.name || q.email}</h2>
+            <p>
+              <a href={`mailto:${q.email}`}>{q.email}</a>
+              {q.phone ? (
+                <>
+                  {" "}
+                  · <a href={`tel:${q.phone}`}>{q.phone}</a>
+                </>
+              ) : null}
+            </p>
+            {q.message ? <p>{q.message}</p> : null}
+            <QuoteActions
+              id={q.id}
+              email={q.email}
+              handled={q.handled}
+              showHandled
+            />
           </li>
         ))}
       </ul>
