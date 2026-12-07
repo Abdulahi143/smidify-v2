@@ -47,7 +47,7 @@ async function Projects({
               make it happen.
             </p>
             <Link href="/#quote" className="light-text-link">
-              Start a conversation ↗
+              Start a conversation <span aria-hidden="true" className="link-arrow" />
             </Link>
           </div>
         ) : (

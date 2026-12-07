@@ -1282,6 +1282,10 @@ body:has(.cinema-home) > footer {
   position: relative;
   overflow: hidden;
 }
+.link-arrow::after {
+  content: "↗";
+}
+
 .inner-cta:after {
   content: "↗";
   position: absolute;
@@ -1293,6 +1297,22 @@ body:has(.cinema-home) > footer {
   color: #8ee1e630;
   pointer-events: none;
 }
+@media (max-width: 767px) {
+  .link-arrow::after,
+  .inner-cta::after {
+    content: "";
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    background-color: currentColor;
+    -webkit-mask: url("/brand/link-arrow.svg") center / contain no-repeat;
+    mask: url("/brand/link-arrow.svg") center / contain no-repeat;
+  }
+  .link-arrow::after {
+    vertical-align: -0.1em;
+  }
+}
+
 .inner-cta h2 {
   margin-top: 25px;
   max-width: 18ch;
