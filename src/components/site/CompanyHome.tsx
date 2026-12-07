@@ -51,10 +51,10 @@ export function CompanyHome({
           </p>
           <div className="hero-actions">
             <Link href="/work" className="cinema-button">
-              {copy.heroLink} <span aria-hidden="true">↗</span>
+              {copy.heroLink} <span aria-hidden="true" className="link-arrow" />
             </Link>
             <Link href="#quote" className="cinema-text-link">
-              {copy.heroSecondaryLink} <span aria-hidden="true">↗</span>
+              {copy.heroSecondaryLink} <span aria-hidden="true" className="link-arrow" />
             </Link>
           </div>
         </div>
@@ -77,7 +77,7 @@ export function CompanyHome({
             <Lines value={copy.aboutIntro} />
           </p>
           <Link href="/process" className="light-text-link">
-            {copy.aboutBody} <span aria-hidden="true">↗</span>
+            {copy.aboutBody} <span aria-hidden="true" className="link-arrow" />
           </Link>
         </div>
       </section>
@@ -102,7 +102,7 @@ export function CompanyHome({
               <span className="capability-number">{item.number} /</span>
               <h3>
                 {item.title}
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true" className="link-arrow" />
               </h3>
               <p>{item.text}</p>
             </Link>
@@ -125,7 +125,7 @@ export function CompanyHome({
               </h2>
             </div>
             <Link href="/work" className="cinema-text-link">
-              {copy.projectsIntro} <span aria-hidden="true">↗</span>
+              {copy.projectsIntro} <span aria-hidden="true" className="link-arrow" />
             </Link>
           </div>
           {projects.length > 0 ? (
@@ -154,7 +154,7 @@ export function CompanyHome({
                       </div>
                     )}
                     <span className="project-open" aria-hidden="true">
-                      ↗
+                      <span aria-hidden="true" className="link-arrow" />
                     </span>
                   </div>
                   <div className="project-caption">
@@ -172,7 +172,7 @@ export function CompanyHome({
                 <Lines value={copy.projectsNote} />
               </h3>
               <Link href="#quote" className="cinema-button">
-                {copy.workEmptyLink} <span aria-hidden="true">↗</span>
+                {copy.workEmptyLink} <span aria-hidden="true" className="link-arrow" />
               </Link>
             </div>
           )}
@@ -220,7 +220,7 @@ export function CompanyHome({
             <Lines value={copy.visionBody} />
           </p>
           <Link href="/process" className="light-text-link">
-            {copy.expertiseIntro} <span aria-hidden="true">↗</span>
+            {copy.expertiseIntro} <span aria-hidden="true" className="link-arrow" />
           </Link>
         </div>
         <div className="team-portraits" aria-label="Our team">
@@ -269,7 +269,7 @@ export function CompanyHome({
               </h2>
             </div>
             <Link href="/blog" className="light-text-link">
-              {copy.journalLink} ↗
+              {copy.journalLink} <span aria-hidden="true" className="link-arrow" />
             </Link>
           </div>
           <div className="journal-grid">
@@ -301,7 +301,7 @@ export function CompanyHome({
                 href={`mailto:${copy.contactEmail}`}
                 className="light-text-link"
               >
-                Email {copy.contactEmail} <span aria-hidden="true">↗</span>
+                Email {copy.contactEmail} <span aria-hidden="true" className="link-arrow" />
               </a>
             )}
           </div>

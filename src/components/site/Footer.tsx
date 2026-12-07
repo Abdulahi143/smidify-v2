@@ -51,7 +51,7 @@ export async function Footer({
                 <li key={href}>
                   <Link href={href}>
                     {copy[key]}
-                    <span aria-hidden="true">↗</span>
+                    <span aria-hidden="true" className="link-arrow" />
                   </Link>
                 </li>
               ))}
@@ -60,7 +60,7 @@ export async function Footer({
           <div className="footer-contact">
             <p className="footer-label">Start a conversation</p>
             <a href={`mailto:${copy.contactEmail}`}>
-              {copy.contactEmail} <span aria-hidden="true">↗</span>
+              {copy.contactEmail} <span aria-hidden="true" className="link-arrow" />
             </a>
             <Link href="/#quote" className="footer-quote">
               Tell us about your project
