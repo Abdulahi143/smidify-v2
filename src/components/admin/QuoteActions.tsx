@@ -36,7 +36,7 @@ export function QuoteActions({
   }
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-[10px]">
+      <div className="studio-quote-actions">
         <a
           href={
             local
@@ -44,14 +44,14 @@ export function QuoteActions({
               : `mailto:${email}?subject=${encodeURIComponent("Your Smidify quote request")}`
           }
           aria-disabled={local || undefined}
-          className="text-ink flex items-center gap-[8px] rounded-[6px] bg-[var(--a-soft)] px-[16px] py-[10px] font-mono no-underline hover:bg-[var(--a-soft-hover)]"
+          className="studio-text-link"
         >
           Reply
           <ArrowUpRight size={14} aria-hidden="true" />
         </a>
         {!handled ? (
           <Button
-            variant="primary"
+            variant="ghost"
             disabled={pending || local}
             onClick={() => act("move")}
           >

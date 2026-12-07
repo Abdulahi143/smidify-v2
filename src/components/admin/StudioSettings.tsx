@@ -91,6 +91,15 @@ export function StudioSettings({
   }
   return (
     <div className="studio-content-page">
+      <header className="studio-page-header">
+        <div>
+          <p className="studio-eyebrow">Your workspace</p>
+          <h1>Settings</h1>
+          <p className="studio-description">
+            Website details, account access, and your workspace connection.
+          </p>
+        </div>
+      </header>
       <div
         className="studio-settings-tabs"
         role="group"

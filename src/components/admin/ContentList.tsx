@@ -1,15 +1,20 @@
+import { connection } from "next/server";
 import Link from "next/link";
-import { Archive, MagnifyingGlass, Plus } from "@phosphor-icons/react/dist/ssr";
-import { SegmentedLinks, Tag } from "@/components/ui";
+import { SegmentedLinks } from "@/components/ui";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { Article } from "@phosphor-icons/react/dist/ssr/Article";
+import { FolderSimple } from "@phosphor-icons/react/dist/ssr/FolderSimple";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { updatedLabel } from "@/lib/format";
 import type { ContentStatus } from "@/lib/queries/admin";
 import type { ListRow } from "@/lib/queries/admin-content";
 import { DeleteButton } from "./DeleteButton";
 
-const STATUS: Record<ContentStatus, { label: string; tone: "neutral" | "magenta" | "cyan" }> = {
-  draft: { label: "Draft", tone: "neutral" },
-  in_review: { label: "In review", tone: "magenta" },
-  published: { label: "Published", tone: "cyan" },
+const STATUS: Record<ContentStatus, string> = {
+  draft: "Draft",
+  in_review: "In review",
+  published: "Published",
 };
 
 const FILTERS = [
@@ -19,7 +24,7 @@ const FILTERS = [
   { value: "published", label: "Published" },
 ] as const;
 
-export function ContentList({
+export async function ContentList({
   kind,
   rows,
   q,
@@ -42,85 +47,142 @@ export function ContentList({
     return { ...f, href: qs ? `${base}?${qs}` : base };
   });
 
+  const Icon = kind === "projects" ? FolderSimple : Article;
+  await connection();
   return (
-    <section aria-labelledby="list-h" className="flex flex-col gap-[20px] pt-[15px]">
-      <h1 id="list-h" className="sr-only">
-        {kind === "projects" ? "Projects" : "Blog posts"}
-      </h1>
-      <div className="flex flex-wrap items-center justify-between gap-[15px]">
-        <SegmentedLinks options={options} value={status ?? ""} label="Status" />
-        <div className="flex flex-wrap items-center gap-[10px]">
-          <form action={base} role="search" className="relative w-[340px] max-w-full">
+    <section aria-labelledby="list-h" className="studio-content-page">
+      <header className="studio-page-header">
+        <div>
+          <p className="studio-eyebrow">Manage content</p>
+          <h1 id="list-h">{kind === "projects" ? "Projects" : "Blog posts"}</h1>
+          <p className="studio-description">
+            {kind === "projects"
+              ? "The work you build. The stories behind it."
+              : "Ideas and updates from the studio."}
+          </p>
+        </div>
+        <Link
+          href={`${base}/new`}
+          className="studio-button studio-button-primary"
+        >
+          <Plus size={16} aria-hidden="true" />
+          New {noun}
+        </Link>
+      </header>
+      <div className="studio-panel">
+        <div className="studio-list-filters">
+          <SegmentedLinks
+            options={options}
+            value={status ?? ""}
+            label="Status"
+            className="studio-content-tabs"
+          />
+          <form action={base} role="search" className="studio-search">
+            <MagnifyingGlass size={17} aria-hidden="true" />
             <label htmlFor="list-q" className="sr-only">
               Search {kind}
             </label>
-            <MagnifyingGlass size={18} aria-hidden className="text-ink/60 pointer-events-none absolute top-1/2 left-[14px] -translate-y-1/2" />
             <input
               id="list-q"
               name="q"
-              maxLength={100}
               type="search"
               defaultValue={q}
-              placeholder="Search titles…"
-              className="bg-[var(--a-field)] text-ink placeholder:text-ink/55 w-full rounded-[8px] py-[13px] pr-[15px] pl-[44px] text-[15px]"
+              maxLength={100}
+              placeholder={`Search ${kind}…`}
             />
-            {status ? <input type="hidden" name="status" value={status} /> : null}
+            {status ? (
+              <input type="hidden" name="status" value={status} />
+            ) : null}
           </form>
-          <Link
-            href={`${base}/new`}
-            className="bg-cyan flex items-center gap-[8px] rounded-[8px] px-[18px] py-[12px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
-          >
-            <Plus size={18} weight="bold" aria-hidden /> New {noun}
-          </Link>
         </div>
-      </div>
-
-      <div className="panel overflow-x-auto">
-        <table className="w-full text-left">
-          <caption className="sr-only">{kind}</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="meta px-[30px] py-[20px] font-normal uppercase">Title</th>
-              <th scope="col" className="meta px-[10px] py-[20px] font-normal uppercase">Status</th>
-              <th scope="col" className="meta px-[10px] py-[20px] font-normal uppercase">Updated</th>
-              <th scope="col" className="px-[30px] py-[20px]"><span className="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
-              const s = STATUS[r.status];
-              return (
-                <tr key={r.id} className="border-t border-[var(--a-line)]">
-                  <td className="px-[30px] py-[16px]">
-                    <Link href={`${base}/${r.id}`} className="text-ink no-underline hover:text-cyan-700">
-                      {r.title}
-                    </Link>
-                  </td>
-                  <td className="px-[10px] py-[16px]"><Tag tone={s.tone}>{s.label}</Tag></td>
-                  <td className="px-[10px] py-[16px] whitespace-nowrap">{updatedLabel(r.updated_at)}</td>
-                  <td className="px-[30px] py-[16px] text-right">
-                    <DeleteButton title={r.title} action={remove.bind(null, r.id)} />
-                  </td>
+        {rows.length > 0 ? (
+          <div
+            className="studio-table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label={`${kind} table`}
+          >
+            <table className="studio-content-table">
+              <caption className="sr-only">{kind}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Title</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Updated</th>
+                  <th scope="col">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        {rows.length === 0 ? (
-          <div className="flex flex-col items-center px-[20px] py-[90px] text-center">
-            <span className="icon-tile size-[80px] rounded-[14px]">
-              <Archive size={36} weight="duotone" aria-hidden />
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td>
+                      <div className="studio-content-title">
+                        <span className="studio-content-icon">
+                          <Icon size={18} aria-hidden="true" />
+                        </span>
+                        <div>
+                          <Link href={`${base}/${row.id}`}>{row.title}</Link>
+                          <span>
+                            /{kind === "projects" ? "work" : "blog"}/{row.slug}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span
+                        className={`studio-status studio-status-${row.status}`}
+                      >
+                        <span aria-hidden="true" />
+                        {STATUS[row.status]}
+                      </span>
+                    </td>
+                    <td className="studio-updated">
+                      {updatedLabel(row.updated_at) || "—"}
+                    </td>
+                    <td>
+                      <DeleteButton
+                        title={row.title}
+                        action={remove.bind(null, row.id)}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="studio-empty">
+            <span className="studio-empty-icon">
+              <Icon size={26} aria-hidden="true" />
             </span>
-            <p className="mt-[20px] text-[28px]">Nothing matches.</p>
-            <p className="text-ink/75 mt-[5px]">{q || status ? "Try a different search or clear the filters." : "Create your first " + noun + " to get started."}</p>
+            <h3>
+              {q || status
+                ? "No matching content"
+                : `Your first ${noun} starts here`}
+            </h3>
+            <p>
+              {q || status
+                ? "Try another search or status filter."
+                : "Save a draft, add your content, and publish when it is ready."}
+            </p>
             <Link
               href={q || status ? base : `${base}/new`}
-              className="bg-cyan mt-[25px] flex items-center gap-[8px] rounded-[8px] px-[22px] py-[14px] font-mono text-[15px] text-white no-underline hover:bg-cyan-600 hover:text-white"
+              className="studio-text-link"
             >
-              {q || status ? "Clear filters" : <> <Plus size={18} weight="bold" aria-hidden /> New {noun}</>}
+              {q || status ? "Clear filters" : `Create a ${noun}`}
+              <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
-        ) : null}
+        )}
+        <div className="studio-panel-footer">
+          <span className="studio-list-count">
+            {rows.length === 200
+              ? "Showing the first 200 results. Search to narrow the list."
+              : `${rows.length} ${rows.length === 1 ? noun : kind === "projects" ? "projects" : "posts"}`}
+          </span>
+        </div>
       </div>
     </section>
   );
